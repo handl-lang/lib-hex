@@ -6,12 +6,14 @@ export decode := (s) ~> do {
   hi := -1
   for c in char.chars(s) { do {
     v := str.find(DIGITS, c)
-    if v < 0 { throw "hex.decode: invalid hex digit" } else { do {} }
+    if v < 0 { error.raise("hex.decode: invalid hex digit") } else { do {} }
     if hi < 0 { do { hi := v } } else { do {
-      out := [...out, math.bit_or(math.shl(hi, 4), v)]
+      t := math.shl(hi, 4)
+      out := [...out, math.bit_or(t, v)]
       hi := -1
     } }
   } }
-  if hi < 0 { do {} } else { throw "hex.decode: odd number of digits" }
-  bytes.utf8_decode(bytes.from_list(out))
+  if hi < 0 { do {} } else { error.raise("hex.decode: odd number of digits") }
+  bs := bytes.from_list(out)
+  bytes.utf8_decode(bs)
 }

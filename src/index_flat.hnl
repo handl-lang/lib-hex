@@ -13,7 +13,11 @@ DIGITS := "0123456789abcdef"
 hex_encode := (s) ~> do {
   acc := ""
   for b in bytes.to_list(bytes.utf8_encode(s)) { do {
-    acc := acc + str.char_at(DIGITS, math.shr(b, 4)) + str.char_at(DIGITS, math.bit_and(b, 15))
+    i0 := math.shr(b, 4)
+    c0 := str.char_at(DIGITS, i0)
+    i1 := math.bit_and(b, 15)
+    c1 := str.char_at(DIGITS, i1)
+    acc := acc + c0 + c1
   } }
   acc
 }
@@ -31,18 +35,21 @@ hex_decode := (s) ~> do {
       if i >= str.length(s) { { out: [out, hi] } } else { do {
         c := str.char_at(s, i)
         v := str.find(DIGITS, c)
-        if v < 0 { throw "hex.decode: invalid hex digit" } else { do {} }
+        if v < 0 { error.raise("hex.decode: invalid hex digit") } else { do {} }
         if hi < 0 {
           { state: { i: i + 1, out: out, hi: v } }
-        } else {
-          { state: { i: i + 1, out: [...out, math.bit_or(math.shl(hi, 4), v)], hi: -1 } }
-        }
+        } else { do {
+          t := math.shl(hi, 4)
+          n := math.bit_or(t, v)
+          { state: { i: i + 1, out: [...out, n], hi: -1 } }
+        } }
       } }
   }
   out := r[0]
   hi := r[1]
-  if hi < 0 { do {} } else { throw "hex.decode: odd number of digits" }
-  bytes.utf8_decode(bytes.from_list(out))
+  if hi < 0 { do {} } else { error.raise("hex.decode: odd number of digits") }
+  bs := bytes.from_list(out)
+  bytes.utf8_decode(bs)
 }
 
 --- hex.encode -- encode a string to hexadecimal.

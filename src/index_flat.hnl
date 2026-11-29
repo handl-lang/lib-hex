@@ -23,7 +23,6 @@ hex_encode := (s) ~> do {
 }
 
 --- `hex.decode` — pure-Handl hex decoding.
-DIGITS := "0123456789abcdef"
 
 hex_decode := (s) ~> do {
   -- `char` is a host-supplied axiom module, not a table module, so it is
@@ -54,15 +53,6 @@ hex_decode := (s) ~> do {
 
 --- hex.encode -- encode a string to hexadecimal.
 --- hex.decode -- decode a hexadecimal string.
-cap "hex.encode"
-cap "hex.decode"
-op "hex.encode" : String ~> String
-  guarantee: IsHex(output)
-op "hex.decode" : String ~> String
-  guarantee: True
-
---- pure-handl impls (the module arrows):
-
-export encode := hex_encode
-export decode := hex_decode
-export codec := () ~> ({ "type": "codec", "name": "hex", "encode": hex_encode, "decode": hex_decode })
+export encode: String ~> String := hex_encode
+export decode: Value ~> Value := hex_decode
+export codec: () ~> Value := () ~> ({ "type": "codec", "name": "hex", "encode": hex_encode, "decode": hex_decode })
